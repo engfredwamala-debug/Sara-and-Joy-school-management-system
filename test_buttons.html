@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Button Functionality</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .modal {
+            z-index: 1055;
+        }
+        .modal-backdrop {
+            z-index: 1050;
+        }
+        .modal-dialog {
+            z-index: 1060;
+        }
+        .modal.show {
+            display: block !important;
+        }
+        .modal-backdrop.show {
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Test Student Director Button Functionality</h2>
+        
+        <div class="mt-4">
+            <h3>Test Buttons</h3>
+            <button class="btn btn-info me-2" onclick="testView()">
+                <i class="fas fa-eye"></i> Test View
+            </button>
+            <button class="btn btn-primary me-2" onclick="testEdit()">
+                <i class="fas fa-edit"></i> Test Edit
+            </button>
+            <button class="btn btn-danger" onclick="testDelete()">
+                <i class="fas fa-trash"></i> Test Delete
+            </button>
+        </div>
+        
+        <div id="testResults" class="mt-4"></div>
+    </div>
+
+    <!-- View Modal -->
+    <div class="modal fade" id="viewStudentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">View Student Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="studentDetailsContent">
+                        <p>Student details will appear here...</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="editStudentFromView()">
+                        <i class="fas fa-edit"></i> Edit Student
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal fade" id="editStudentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Student</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Edit form would appear here...</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div class="modal fade" id="deleteStudentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Student</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete student "<span id="delete_student_name"></span>"?</p>
+                    <p class="text-danger">This action cannot be undone.</p>
+                </div>
+                <form method="POST" action="" id="deleteStudentForm">
+                    <input type="hidden" name="action" value="delete_student">
+                    <input type="hidden" name="student_id" id="delete_student_id">
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete Student</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentViewingStudentId = null;
+        
+        // Helper function to capitalize first letter
+        function ucfirst(str) {
+            if (!str) return str;
+            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+        }
+
+        function testView() {
+            const testStudent = {
+                id: 1,
+                full_name: 'John Doe',
+                admission_number: '2024001',
+                class: 'Grade 10',
+                section: 'A',
+                branch_name: 'Main Branch',
+                gender: 'male',
+                date_of_birth: '2008-05-15',
+                parent_name: 'Jane Doe',
+                parent_phone: '+1234567890',
+                address: '123 Main St',
+                is_active: true
+            };
+            
+            viewStudent(testStudent.id, testStudent);
+        }
+
+        function viewStudent(id, studentData = null) {
+            const student = studentData || {
+                id: id,
+                full_name: 'Test Student',
+                admission_number: 'TEST001',
+                class: 'Test Class',
+                section: 'A',
+                branch_name: 'Test Branch',
+                gender: 'male',
+                date_of_birth: '2000-01-01',
+                parent_name: 'Test Parent',
+                parent_phone: '1234567890',
+                address: 'Test Address',
+                is_active: true
+            };
+            
+            if (student) {
+                currentViewingStudentId = id;
+                
+                const detailsHTML = `
+                    <div class="text-center">
+                        <h4>${student.full_name || 'N/A'}</h4>
+                        <p><strong>Admission No:</strong> ${student.admission_number || 'N/A'}</p>
+                        <p><strong>Class:</strong> ${student.class || 'N/A'}${student.section ? ' - ' + student.section : ''}</p>
+                        <p><strong>Branch:</strong> ${student.branch_name || 'N/A'}</p>
+                        <p><strong>Gender:</strong> ${student.gender ? ucfirst(student.gender) : 'N/A'}</p>
+                        <p><strong>Date of Birth:</strong> ${student.date_of_birth || 'N/A'}</p>
+                        <p><strong>Parent Name:</strong> ${student.parent_name || 'N/A'}</p>
+                        <p><strong>Parent Phone:</strong> ${student.parent_phone || 'N/A'}</p>
+                        <p><strong>Address:</strong> ${student.address || 'N/A'}</p>
+                        <p><strong>Status:</strong> <span class="badge bg-${student.is_active ? 'success' : 'secondary'}">${student.is_active ? 'Active' : 'Inactive'}</span></p>
+                    </div>
+                `;
+                
+                document.getElementById('studentDetailsContent').innerHTML = detailsHTML;
+                
+                const viewModalElement = document.getElementById('viewStudentModal');
+                
+                try {
+                    const modal = new bootstrap.Modal(viewModalElement);
+                    modal.show();
+                    updateResults('✅ View modal opened successfully');
+                } catch (error) {
+                    console.error('Error showing view modal:', error);
+                    updateResults('❌ Error opening view modal: ' + error.message);
+                }
+            } else {
+                updateResults('❌ Student not found with ID: ' + id);
+            }
+        }
+
+        function testEdit() {
+            editStudent(1);
+        }
+
+        function editStudent(id) {
+            try {
+                const editModalElement = document.getElementById('editStudentModal');
+                const modal = new bootstrap.Modal(editModalElement);
+                modal.show();
+                updateResults('✅ Edit modal opened successfully');
+            } catch (error) {
+                console.error('Error showing edit modal:', error);
+                updateResults('❌ Error opening edit modal: ' + error.message);
+            }
+        }
+
+        function testDelete() {
+            deleteStudent(1, 'John Doe');
+        }
+
+        function deleteStudent(id, name) {
+            try {
+                document.getElementById('delete_student_id').value = id;
+                document.getElementById('delete_student_name').textContent = name;
+                
+                const deleteModalElement = document.getElementById('deleteStudentModal');
+                const modal = new bootstrap.Modal(deleteModalElement);
+                modal.show();
+                updateResults('✅ Delete modal opened successfully');
+            } catch (error) {
+                console.error('Error showing delete modal:', error);
+                if (confirm('Are you sure you want to delete student "' + name + '"? This action cannot be undone.')) {
+                    updateResults('✅ Fallback: Delete confirmation accepted');
+                }
+            }
+        }
+
+        function editStudentFromView() {
+            if (currentViewingStudentId) {
+                const viewModalElement = document.getElementById('viewStudentModal');
+                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                    let viewModal = bootstrap.Modal.getInstance(viewModalElement);
+                    if (viewModal) {
+                        viewModal.hide();
+                    }
+                }
+                
+                setTimeout(() => {
+                    editStudent(currentViewingStudentId);
+                }, 300);
+            }
+        }
+
+        function updateResults(message) {
+            const resultsDiv = document.getElementById('testResults');
+            const timestamp = new Date().toLocaleTimeString();
+            resultsDiv.innerHTML += `<div class="alert alert-info"><strong>${timestamp}:</strong> ${message}</div>`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test View Modal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+        <h2>Test View Student Modal</h2>
+        <button class="btn btn-info" onclick="testViewStudent()">
+            <i class="fas fa-eye"></i> Test View Student
+        </button>
+    </div>
+
+    <!-- View Student Details Modal -->
+    <div class="modal fade" id="viewStudentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Student Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="studentDetailsContent">
+                        <!-- Student details will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Student
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Mock student data for testing
+        const students = [
+            {
+                id: 1,
+                admission_number: "20240001",
+                full_name: "John Doe",
+                date_of_birth: "2010-05-15",
+                age: 14,
+                gender: "male",
+                class: "Grade 8",
+                section: "A",
+                branch_name: "Main Branch",
+                is_active: true,
+                parent_name: "Robert Doe",
+                parent_phone: "123-456-7890",
+                parent_email: "robert@example.com",
+                address: "123 Main St",
+                place_of_residence: "City",
+                tribe_nationality: "Kenyan",
+                religion: "Christian"
+            }
+        ];
+
+        function testViewStudent() {
+            console.log('testViewStudent called');
+            
+            // Clean up any existing backdrop
+            document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove());
+            document.body.classList.remove('modal-open');
+            
+            const student = students.find(s => s.id == 1);
+            
+            if (student) {
+                // Format student details HTML
+                const detailsHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Personal Information</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Admission No:</strong></td><td>${student.admission_number || 'N/A'}</td></tr>
+                                <tr><td><strong>Full Name:</strong></td><td>${student.full_name || 'N/A'}</td></tr>
+                                <tr><td><strong>Date of Birth:</strong></td><td>${student.date_of_birth || 'N/A'}</td></tr>
+                                <tr><td><strong>Age:</strong></td><td>${student.age || 'N/A'}</td></tr>
+                                <tr><td><strong>Gender:</strong></td><td>${student.gender ? student.gender.charAt(0).toUpperCase() + student.gender.slice(1) : 'N/A'}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Academic Information</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Class:</strong></td><td>${student.class || 'N/A'}${student.section ? ' - ' + student.section : ''}</td></tr>
+                                <tr><td><strong>Branch:</strong></td><td>${student.branch_name || 'N/A'}</td></tr>
+                                <tr><td><strong>Status:</strong></td><td><span class="badge bg-${student.is_active ? 'success' : 'secondary'}">${student.is_active ? 'Active' : 'Inactive'}</span></td></tr>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('studentDetailsContent').innerHTML = detailsHTML;
+                
+                // Show modal using Bootstrap
+                const viewModalElement = document.getElementById('viewStudentModal');
+                
+                // Remove any existing backdrops
+                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+                
+                try {
+                    const modal = new bootstrap.Modal(viewModalElement);
+                    modal.show();
+                    console.log('Modal should be visible now');
+                } catch (error) {
+                    console.error('Bootstrap modal error:', error);
+                    // Manual fallback
+                    viewModalElement.style.display = 'block';
+                    viewModalElement.classList.add('show');
+                    document.body.classList.add('modal-open');
+                    const backdrop = document.createElement('div');
+                    backdrop.className = 'modal-backdrop fade show';
+                    document.body.appendChild(backdrop);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
